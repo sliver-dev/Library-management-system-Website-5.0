@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Library Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .chat-message {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .book-card {
+            transition: all 0.3s ease;
+        }
+        
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Notification Container -->
+    <div id="notificationContainer"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="min-h-screen gradient-bg flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden fade-in">
+                <div class="p-8">
+                    <div class="text-center mb-8">
+                        <div class="inline-flex items-center justify-center w-16 h-16 bg-purple-100 rounded-full mb-4">
+                            <i class="fas fa-book-reader text-3xl text-purple-600"></i>
+                        </div>
+                        <h1 class="text-3xl font-bold text-gray-800">Library Management</h1>
+                        <p class="text-gray-600 mt-2">AI-Powered System</p>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Login Type</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button onclick="setLoginType('admin')" id="adminBtn" class="py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold transition-all hover:bg-purple-700 focus:ring-4 focus:ring-purple-200">
+                                <i class="fas fa-user-shield mr-2"></i>Admin
+                            </button>
+                            <button onclick="setLoginType('user')" id="userBtn" class="py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all hover:bg-gray-300 focus:ring-4 focus:ring-gray-200">
+                                <i class="fas fa-user mr-2"></i>User
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <i class="fas fa-user text-gray-400"></i>
+                                </span>
+                                <input type="text" id="username" required class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all" placeholder="Enter username">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <i class="fas fa-lock text-gray-400"></i>
+                                </span>
+                                <input type="password" id="password" required class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all" placeholder="Enter password">
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full py-3 bg-purple-600 text-white rounded-lg font-semibold hover:bg-purple-700 transition-all focus:ring-4 focus:ring-purple-200">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </form>
+                    
+                    <div class="mt-6 text-center text-sm text-gray-600">
+                        <p>Demo Credentials:</p>
+                        <p>Admin: admin/admin123</p>
+                        <p>User: user/user123</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+        <!-- Sidebar -->
+        <div class="fixed left-0 top-0 h-full w-64 bg-gray-900 text-white z-40" id="sidebar">
+            <div class="p-6">
+                <div class="flex items-center mb-8">
+                    <i class="fas fa-book-reader text-3xl mr-3"></i>
+                    <h2 class="text-xl font-bold">Admin Panel</h2>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="#" onclick="showAdminSection('overview')" class="admin-nav-link flex items-center px-4 py-3 bg-purple-600 rounded-lg transition-all hover:bg-purple-700">
+                        <i class="fas fa-chart-line w-5 mr-3"></i>
+                        Overview
+                    </a>
+                    <a href="#" onclick="showAdminSection('books')" class="admin-nav-link flex items-center px-4 py-3 rounded-lg transition-all hover:bg-gray-800">
+                        <i class="fas fa-book w-5 mr-3"></i>
+                        Books
+                    </a>
+                    <a href="#" onclick="showAdminSection('users')" class="admin-nav-link flex items-center px-4 py-3 rounded-lg transition-all hover:bg-gray-800">
+                        <i class="fas fa-users w-5 mr-3"></i>
+                        Users
+                    </a>
+                    <a href="#" onclick="showAdminSection('analytics')" class="admin-nav-link flex items-center px-4 py-3 rounded-lg transition-all hover:bg-gray-800">
+                        <i class="fas fa-chart-bar w-5 mr-3"></i>
+                        Analytics
+                    </a>
+                    <a href="#" onclick="showAdminSection('ai-assistant')" class="admin-nav-link flex items-center px-4 py-3 rounded-lg transition-all hover:bg-gray-800">
+                        <i class="fas fa-robot w-5 mr-3"></i>
+                        AI Assistant
+                    </a>
+                </nav>
+                
+                <div class="absolute bottom-6 left-6 right-6">
+                    <button onclick="logout()" class="w-full px-4 py-3 bg-red-600 rounded-lg hover:bg-red-700 transition-all">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-64 min-h-screen">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-200">
+                <div class="px-8 py-4 flex justify-between items-center">
+                    <h1 class="text-2xl font-bold text-gray-800">
+                        <span id="adminSectionTitle">Overview</span>
+                    </h1>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="text-sm text-gray-600">Welcome back,</p>
+                            <p class="font-semibold" id="adminName">Admin</p>
+                        </div>
+                        <div class="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Sections -->
+            <div class="p-8">
+                <!-- Overview Section -->
+                <div id="overview-section" class="admin-section">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Books</p>
+                                    <p class="text-3xl font-bold text-gray-800" id="totalBooksCount">0</p>
+                                </div>
+                                <i class="fas fa-book text-blue-500 text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-green-500">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Users</p>
+                                    <p class="text-3xl font-bold text-gray-800" id="totalUsersCount">0</p>
+                                </div>
+                                <i class="fas fa-users text-green-500 text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-yellow-500">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Books Borrowed</p>
+                                    <p class="text-3xl font-bold text-gray-800" id="borrowedBooksCount">0</p>
+                                </div>
+                                <i class="fas fa-hand-holding text-yellow-500 text-3xl"></i>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Available Books</p>
+                                    <p class="text-3xl font-bold text-gray-800" id="availableBooksCount">0</p>
+                                </div>
+                                <i class="fas fa-check-circle text-purple-500 text-3xl"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Recent Activities</h3>
+                            <div id="recentActivities" class="space-y-3">
+                                <!-- Activities will be added here -->
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Popular Books</h3>
+                            <canvas id="popularBooksChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books Section -->
+                <div id="books-section" class="admin-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-semibold">Book Management</h2>
+                            <button onclick="showAddBookModal()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">
+                                <i class="fas fa-plus mr-2"></i>Add New Book
+                            </button>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <input type="text" id="bookSearch" onkeyup="searchBooks()" placeholder="Search books..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-3 px-4">ID</th>
+                                        <th class="text-left py-3 px-4">Title</th>
+                                        <th class="text-left py-3 px-4">Author</th>
+                                        <th class="text-left py-3 px-4">Category</th>
+                                        <th class="text-left py-3 px-4">Status</th>
+                                        <th class="text-left py-3 px-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="booksTableBody">
+                                    <!-- Books will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users-section" class="admin-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-semibold">User Management</h2>
+                            <button onclick="showAddUserModal()" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">
+                                <i class="fas fa-user-plus mr-2"></i>Add New User
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left py-3 px-4">ID</th>
+                                        <th class="text-left py-3 px-4">Name</th>
+                                        <th class="text-left py-3 px-4">Email</th>
+                                        <th class="text-left py-3 px-4">Status</th>
+                                        <th class="text-left py-3 px-4">Borrowed Books</th>
+                                        <th class="text-left py-3 px-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <!-- Users will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics-section" class="admin-section hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Borrowing Trends</h3>
+                            <canvas id="borrowingTrendsChart"></canvas>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Category Distribution</h3>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">Most Active Users</h3>
+                            <div id="activeUsersList" class="space-y-3">
+                                <!-- Active users will be populated here -->
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-lg font-semibold mb-4">AI Insights</h3>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-blue-50 rounded-lg">
+                                    <p class="text-sm text-blue-800"><i class="fas fa-lightbulb mr-2"></i>Fiction books are 40% more likely to be borrowed on weekends</p>
+                                </div>
+                                <div class="p-3 bg-green-50 rounded-lg">
+                                    <p class="text-sm text-green-800"><i class="fas fa-chart-line mr-2"></i>Science books show 25% increase in demand this month</p>
+                                </div>
+                                <div class="p-3 bg-purple-50 rounded-lg">
+                                    <p class="text-sm text-purple-800"><i class="fas fa-brain mr-2"></i>Recommendation: Stock more Programming books based on user search patterns</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Section -->
+                <div id="ai-assistant-section" class="admin-section hidden">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h2 class="text-xl font-semibold mb-4">AI Assistant</h2>
+                        <div class="border border-gray-200 rounded-lg h-96 flex flex-col">
+                            <div id="chatMessages" class="flex-1 p-4 overflow-y-auto scrollbar-hide">
+                                <div class="chat-message mb-3">
+                                    <div class="flex items-start">
+                                        <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+                                            <i class="fas fa-robot text-white text-sm"></i>
+                                        </div>
+                                        <div class="bg-gray-100 rounded-lg p-3 max-w-md">
+                                            <p class="text-sm">Hello! I'm your AI assistant. I can help you with book recommendations, user analytics, and library management tasks. How can I assist you today?</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="border-t p-4">
+                                <form onsubmit="sendChatMessage(event)" class="flex">
+                                    <input type="text" id="chatInput" placeholder="Ask me anything..." class="flex-1 px-4 py-2 border border-gray-300 rounded-l-lg focus:outline-none focus:border-purple-500">
+                                    <button type="submit" class="px-4 py-2 bg-purple-600 text-white rounded-r-lg hover:bg-purple-700 transition-all">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="hidden">
+        <!-- Header -->
+        <nav class="bg-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-book-reader text-2xl text-purple-600 mr-3"></i>
+                        <h1 class="text-xl font-bold">Library Portal</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-700" id="userNameDisplay">User</span>
+                        <button onclick="logout()" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- User Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Books Borrowed</p>
+                            <p class="text-3xl font-bold text-gray-800" id="userBorrowedCount">0</p>
+                        </div>
+                        <i class="fas fa-book-open text-blue-500 text-3xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Books Returned</p>
+                            <p class="text-3xl font-bold text-gray-800" id="userReturnedCount">0</p>
+                        </div>
+                        <i class="fas fa-check-circle text-green-500 text-3xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm">Available to Borrow</p>
+                            <p class="text-3xl font-bold text-gray-800" id="userAvailableCount">0</p>
+                        </div>
+                        <i class="fas fa-layer-group text-purple-500 text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-white rounded-xl shadow-lg">
+                <div class="border-b">
+                    <div class="flex">
+                        <button onclick="showUserTab('browse')" class="user-tab px-6 py-3 text-purple-600 border-b-2 border-purple-600 font-semibold">
+                            <i class="fas fa-search mr-2"></i>Browse Books
+                        </button>
+                        <button onclick="showUserTab('borrowed')" class="user-tab px-6 py-3 text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-book mr-2"></i>My Books
+                        </button>
+                        <button onclick="showUserTab('history')" class="user-tab px-6 py-3 text-gray-600 hover:text-gray-800">
+                            <i class="fas fa-history mr-2"></i>History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Browse Books Tab -->
+                <div id="browse-tab" class="user-tab-content p-6">
+                    <div class="mb-6">
+                        <div class="flex space-x-4">
+                            <input type="text" id="userBookSearch" onkeyup="searchUserBooks()" placeholder="AI-powered search: Try 'books about space' or 'mystery novels'" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <select id="categoryFilter" onchange="filterByCategory()" class="px-4 py-2 border border-gray-300 rounded-lg">
+                                <option value="">All Categories</option>
+                                <option value="Fiction">Fiction</option>
+                                <option value="Science">Science</option>
+                                <option value="Technology">Technology</option>
+                                <option value="History">History</option>
+                                <option value="Biography">Biography</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="availableBooksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Available books will be populated here -->
+                    </div>
+                </div>
+
+                <!-- My Books Tab -->
+                <div id="borrowed-tab" class="user-tab-content hidden p-6">
+                    <h3 class="text-lg font-semibold mb-4">Currently Borrowed Books</h3>
+                    <div id="borrowedBooksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Borrowed books will be populated here -->
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="history-tab" class="user-tab-content hidden p-6">
+                    <h3 class="text-lg font-semibold mb-4">Borrowing History</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left py-3 px-4">Book Title</th>
+                                    <th class="text-left py-3 px-4">Author</th>
+                                    <th class="text-left py-3 px-4">Borrowed Date</th>
+                                    <th class="text-left py-3 px-4">Returned Date</th>
+                                    <th class="text-left py-3 px-4">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- History will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div id="addBookModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full">
+            <h2 class="text-xl font-bold mb-4">Add New Book</h2>
+            <form onsubmit="addBook(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                    <input type="text" id="bookTitle" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Author</label>
+                    <input type="text" id="bookAuthor" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">ISBN</label>
+                    <input type="text" id="bookISBN" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <select id="bookCategory" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        <option value="Fiction">Fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="Technology">Technology</option>
+                        <option value="History">History</option>
+                        <option value="Biography">Biography</option>
+                    </select>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea id="bookDescription" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">Add Book</button>
+                    <button type="button" onclick="closeAddBookModal()" class="flex-1 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-all">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full">
+            <h2 class="text-xl font-bold mb-4">Add New User</h2>
+            <form onsubmit="addUser(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                    <input type="text" id="userName" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" id="userEmail" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                    <input type="text" id="userUsername" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="userPassword" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">Add User</button>
+                    <button type="button" onclick="closeAddUserModal()" class="flex-1 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-all">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data storage
+        let currentUser = null;
+        let loginType = 'admin';
+        
+        // Initialize sample data if not exists
+        if (!localStorage.getItem('books')) {
+            const sampleBooks = [
+                { id: 1, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', isbn: '978-0-7432-7356-5', category: 'Fiction', status: 'available', description: 'A classic American novel', borrowCount: 5 },
+                { id: 2, title: 'To Kill a Mockingbird', author: 'Harper Lee', isbn: '978-0-06-112008-4', category: 'Fiction', status: 'available', description: 'A story of racial injustice and childhood innocence', borrowCount: 8 },
+                { id: 3, title: 'A Brief History of Time', author: 'Stephen Hawking', isbn: '978-0-553-38016-3', category: 'Science', status: 'available', description: 'From the Big Bang to Black Holes', borrowCount: 3 },
+                { id: 4, title: 'The Lean Startup', author: 'Eric Ries', isbn: '978-0-307-88789-4', category: 'Technology', status: 'available', description: 'How Today\'s Entrepreneurs Use Continuous Innovation', borrowCount: 6 },
+                { id: 5, title: 'Sapiens', author: 'Yuval Noah Harari', isbn: '978-0-06-231609-7', category: 'History', status: 'available', description: 'A Brief History of Humankind', borrowCount: 10 }
+            ];
+            localStorage.setItem('books', JSON.stringify(sampleBooks));
+        }
+        
+        if (!localStorage.getItem('users')) {
+            const sampleUsers = [
+                { id: 1, name: 'John Doe', email: 'john@example.com', username: 'user', password: 'user123', status: 'active', borrowedBooks: [] },
+                { id: 2, name: 'Jane Smith', email: 'jane@example.com', username: 'jane', password: 'jane123', status: 'active', borrowedBooks: [] }
+            ];
+            localStorage.setItem('users', JSON.stringify(sampleUsers));
+        }
+        
+        if (!localStorage.getItem('activities')) {
+            localStorage.setItem('activities', JSON.stringify([]));
+        }
+        
+        if (!localStorage.getItem('borrowHistory')) {
+            localStorage.setItem('borrowHistory', JSON.stringify([]));
+        }
+
+        // Login Functions
+        function setLoginType(type) {
+            loginType = type;
+            if (type === 'admin') {
+                document.getElementById('adminBtn').className = 'py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold transition-all hover:bg-purple-700 focus:ring-4 focus:ring-purple-200';
+                document.getElementById('userBtn').className = 'py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all hover:bg-gray-300 focus:ring-4 focus:ring-gray-200';
+            } else {
+                document.getElementById('userBtn').className = 'py-3 px-4 bg-purple-600 text-white rounded-lg font-semibold transition-all hover:bg-purple-700 focus:ring-4 focus:ring-purple-200';
+                document.getElementById('adminBtn').className = 'py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-semibold transition-all hover:bg-gray-300 focus:ring-4 focus:ring-gray-200';
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (loginType === 'admin') {
+                if (username === 'admin' && password === 'admin123') {
+                    currentUser = { username: 'admin', type: 'admin' };
+                    showAdminDashboard();
+                    addActivity('Admin logged in');
+                } else {
+                    showNotification('Invalid admin credentials', 'error');
+                }
+            } else {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.username === username && u.password === password);
+                if (user) {
+                    currentUser = user;
+                    currentUser.type = 'user';
+                    showUserDashboard();
+                    addActivity(`User ${user.name} logged in`);
+                } else {
+                    showNotification('Invalid user credentials', 'error');
+                }
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('adminDashboard').classList.add('hidden');
+            document.getElementById('userDashboard').classList.add('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showNotification('Logged out successfully', 'success');
+        }
+
+        // Dashboard Navigation
+        function showAdminDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('adminDashboard').classList.remove('hidden');
+            updateAdminStats();
+            loadBooks();
+            loadUsers();
+            loadRecentActivities();
+            initCharts();
+        }
+
+        function showUserDashboard() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('userDashboard').classList.remove('hidden');
+            document.getElementById('userNameDisplay').textContent = currentUser.name;
+            updateUserStats();
+            loadAvailableBooks();
+            loadBorrowedBooks();
+            loadUserHistory();
+        }
+
+        function showAdminSection(section) {
+            // Hide all sections
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+            // Show selected section
+            document.getElementById(`${section}-section`).classList.remove('hidden');
+            
+            // Update nav links
+            document.querySelectorAll('.admin-nav-link').forEach(link => {
+                link.classList.remove('bg-purple-600');
+                link.classList.add('hover:bg-gray-800');
+            });
+            event.currentTarget.classList.add('bg-purple-600');
+            event.currentTarget.classList.remove('hover:bg-gray-800');
+            
+            // Update section title
+            const titles = {
+                'overview': 'Overview',
+                'books': 'Book Management',
+                'users': 'User Management',
+                'analytics': 'Analytics & Insights',
+                'ai-assistant': 'AI Assistant'
+            };
+            document.getElementById('adminSectionTitle').textContent = titles[section];
+            
+            if (section === 'analytics') {
+                initAnalyticsCharts();
+            }
+        }
+
+        function showUserTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.user-tab-content').forEach(t => t.classList.add('hidden'));
+            // Show selected tab
+            document.getElementById(`${tab}-tab`).classList.remove('hidden');
+            
+            // Update tab buttons
+            document.querySelectorAll('.user-tab').forEach(btn => {
+                btn.classList.remove('text-purple-600', 'border-b-2', 'border-purple-600', 'font-semibold');
+                btn.classList.add('text-gray-600', 'hover:text-gray-800');
+            });
+            event.currentTarget.classList.remove('text-gray-600', 'hover:text-gray-800');
+            event.currentTarget.classList.add('text-purple-600', 'border-b-2', 'border-purple-600', 'font-semibold');
+        }
+
+        // Book Management
+        function showAddBookModal() {
+            document.getElementById('addBookModal').classList.remove('hidden');
+        }
+
+        function closeAddBookModal() {
+            document.getElementById('addBookModal').classList.add('hidden');
+            document.getElementById('bookTitle').value = '';
+            document.getElementById('bookAuthor').value = '';
+            document.getElementById('bookISBN').value = '';
+            document.getElementById('bookDescription').value = '';
+        }
+
+        function addBook(event) {
+            event.preventDefault();
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const newBook = {
+                id: books.length + 1,
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                isbn: document.getElementById('bookISBN').value,
+                category: document.getElementById('bookCategory').value,
+                description: document.getElementById('bookDescription').value,
+                status: 'available',
+                borrowCount: 0
+            };
+            books.push(newBook);
+            localStorage.setItem('books', JSON.stringify(books));
+            closeAddBookModal();
+            loadBooks();
+            updateAdminStats();
+            addActivity(`New book added: ${newBook.title}`);
+            showNotification('Book added successfully', 'success');
+        }
+
+        function deleteBook(id) {
+            if (confirm('Are you sure you want to delete this book?')) {
+                let books = JSON.parse(localStorage.getItem('books') || '[]');
+                const book = books.find(b => b.id === id);
+                books = books.filter(b => b.id !== id);
+                localStorage.setItem('books', JSON.stringify(books));
+                loadBooks();
+                updateAdminStats();
+                addActivity(`Book deleted: ${book.title}`);
+                showNotification('Book deleted successfully', 'success');
+            }
+        }
+
+        function loadBooks() {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const tbody = document.getElementById('booksTableBody');
+            tbody.innerHTML = '';
+            
+            books.forEach(book => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${book.id}</td>
+                    <td class="py-3 px-4">${book.title}</td>
+                    <td class="py-3 px-4">${book.author}</td>
+                    <td class="py-3 px-4">${book.category}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${book.status === 'available' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${book.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <button onclick="deleteBook(${book.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function searchBooks() {
+            const input = document.getElementById('bookSearch').value.toLowerCase();
+            const rows = document.getElementById('booksTableBody').getElementsByTagName('tr');
+            
+            for (let row of rows) {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            }
+        }
+
+        // User Management
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+        }
+
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').classList.add('hidden');
+            document.getElementById('userName').value = '';
+            document.getElementById('userEmail').value = '';
+            document.getElementById('userUsername').value = '';
+            document.getElementById('userPassword').value = '';
+        }
+
+        function addUser(event) {
+            event.preventDefault();
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const newUser = {
+                id: users.length + 1,
+                name: document.getElementById('userName').value,
+                email: document.getElementById('userEmail').value,
+                username: document.getElementById('userUsername').value,
+                password: document.getElementById('userPassword').value,
+                status: 'active',
+                borrowedBooks: []
+            };
+            users.push(newUser);
+            localStorage.setItem('users', JSON.stringify(users));
+            closeAddUserModal();
+            loadUsers();
+            updateAdminStats();
+            addActivity(`New user registered: ${newUser.name}`);
+            showNotification('User added successfully', 'success');
+        }
+
+        function toggleUserStatus(id) {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.id === id);
+            user.status = user.status === 'active' ? 'banned' : 'active';
+            localStorage.setItem('users', JSON.stringify(users));
+            loadUsers();
+            addActivity(`User ${user.name} ${user.status === 'banned' ? 'banned' : 'unbanned'}`);
+            showNotification(`User ${user.status === 'banned' ? 'banned' : 'unbanned'} successfully`, 'success');
+        }
+
+        function deleteUser(id) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                let users = JSON.parse(localStorage.getItem('users') || '[]');
+                const user = users.find(u => u.id === id);
+                users = users.filter(u => u.id !== id);
+                localStorage.setItem('users', JSON.stringify(users));
+                loadUsers();
+                updateAdminStats();
+                addActivity(`User deleted: ${user.name}`);
+                showNotification('User deleted successfully', 'success');
+            }
+        }
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            
+            users.forEach(user => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${user.id}</td>
+                    <td class="py-3 px-4">${user.name}</td>
+                    <td class="py-3 px-4">${user.email}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${user.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4">${user.borrowedBooks ? user.borrowedBooks.length : 0}</td>
+                    <td class="py-3 px-4">
+                        <button onclick="toggleUserStatus(${user.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                            <i class="fas fa-${user.status === 'active' ? 'ban' : 'check'}"></i>
+                        </button>
+                        <button onclick="deleteUser(${user.id})" class="text-red-600 hover:text-red-800">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // User Functions
+        function loadAvailableBooks() {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const availableBooks = books.filter(b => b.status === 'available');
+            const grid = document.getElementById('availableBooksGrid');
+            grid.innerHTML = '';
+            
+            availableBooks.forEach(book => {
+                const card = document.createElement('div');
+                card.className = 'book-card bg-white rounded-lg shadow-lg p-6';
+                card.innerHTML = `
+                    <h3 class="font-bold text-lg mb-2">${book.title}</h3>
+                    <p class="text-gray-600 mb-2">by ${book.author}</p>
+                    <p class="text-sm text-gray-500 mb-4">${book.description || 'No description available'}</p>
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">${book.category}</span>
+                        <span class="text-xs text-gray-500">ISBN: ${book.isbn}</span>
+                    </div>
+                    <button onclick="borrowBook(${book.id})" class="w-full py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all">
+                        <i class="fas fa-hand-holding mr-2"></i>Borrow Book
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function loadBorrowedBooks() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const user = users.find(u => u.id === currentUser.id);
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const grid = document.getElementById('borrowedBooksGrid');
+            grid.innerHTML = '';
+            
+            if (!user.borrowedBooks || user.borrowedBooks.length === 0) {
+                grid.innerHTML = '<p class="text-gray-500">No books borrowed yet.</p>';
+                return;
+            }
+            
+            user.borrowedBooks.forEach(bookId => {
+                const book = books.find(b => b.id === bookId);
+                if (book) {
+                    const card = document.createElement('div');
+                    card.className = 'book-card bg-white rounded-lg shadow-lg p-6';
+                    card.innerHTML = `
+                        <h3 class="font-bold text-lg mb-2">${book.title}</h3>
+                        <p class="text-gray-600 mb-2">by ${book.author}</p>
+                        <p class="text-sm text-gray-500 mb-4">${book.description || 'No description available'}</p>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">${book.category}</span>
+                            <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs">Borrowed</span>
+                        </div>
+                        <button onclick="returnBook(${book.id})" class="w-full py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all">
+                            <i class="fas fa-undo mr-2"></i>Return Book
+                        </button>
+                    `;
+                    grid.appendChild(card);
+                }
+            });
+        }
+
+        function loadUserHistory() {
+            const history = JSON.parse(localStorage.getItem('borrowHistory') || '[]');
+            const userHistory = history.filter(h => h.userId === currentUser.id);
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            
+            if (userHistory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-gray-500">No borrowing history</td></tr>';
+                return;
+            }
+            
+            userHistory.forEach(record => {
+                const row = document.createElement('tr');
+                row.className = 'border-b hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="py-3 px-4">${record.bookTitle}</td>
+                    <td class="py-3 px-4">${record.bookAuthor}</td>
+                    <td class="py-3 px-4">${new Date(record.borrowedDate).toLocaleDateString()}</td>
+                    <td class="py-3 px-4">${record.returnedDate ? new Date(record.returnedDate).toLocaleDateString() : '-'}</td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${record.status === 'returned' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${record.status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function borrowBook(bookId) {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const book = books.find(b => b.id === bookId);
+            const user = users.find(u => u.id === currentUser.id);
+            
+            if (!user.borrowedBooks) {
+                user.borrowedBooks = [];
+            }
+            
+            if (user.borrowedBooks.length >= 5) {
+                showNotification('You cannot borrow more than 5 books at a time', 'error');
+                return;
+            }
+            
+            user.borrowedBooks.push(bookId);
+            book.status = 'borrowed';
+            book.borrowCount = (book.borrowCount || 0) + 1;
+            
+            // Add to history
+            const history = JSON.parse(localStorage.getItem('borrowHistory') || '[]');
+            history.push({
+                userId: user.id,
+                bookId: book.id,
+                bookTitle: book.title,
+                bookAuthor: book.author,
+                borrowedDate: new Date().toISOString(),
+                returnedDate: null,
+                status: 'borrowed'
+            });
+            
+            localStorage.setItem('books', JSON.stringify(books));
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('borrowHistory', JSON.stringify(history));
+            
+            addActivity(`${user.name} borrowed "${book.title}"`);
+            showNotification('Book borrowed successfully!', 'success');
+            
+            loadAvailableBooks();
+            loadBorrowedBooks();
+            updateUserStats();
+        }
+
+        function returnBook(bookId) {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const book = books.find(b => b.id === bookId);
+            const user = users.find(u => u.id === currentUser.id);
+            
+            user.borrowedBooks = user.borrowedBooks.filter(id => id !== bookId);
+            book.status = 'available';
+            
+            // Update history
+            const history = JSON.parse(localStorage.getItem('borrowHistory') || '[]');
+            const record = history.find(h => h.userId === user.id && h.bookId === bookId && h.status === 'borrowed');
+            if (record) {
+                record.returnedDate = new Date().toISOString();
+                record.status = 'returned';
+            }
+            
+            localStorage.setItem('books', JSON.stringify(books));
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('borrowHistory', JSON.stringify(history));
+            
+            addActivity(`${user.name} returned "${book.title}"`);
+            showNotification('Book returned successfully!', 'success');
+            
+            loadAvailableBooks();
+            loadBorrowedBooks();
+            loadUserHistory();
+            updateUserStats();
+        }
+
+        function searchUserBooks() {
+            const input = document.getElementById('userBookSearch').value.toLowerCase();
+            const cards = document.getElementById('availableBooksGrid').getElementsByClassName('book-card');
+            
+            for (let card of cards) {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(input) ? '' : 'none';
+            }
+        }
+
+        function filterByCategory() {
+            const category = document.getElementById('categoryFilter').value;
+            const cards = document.getElementById('availableBooksGrid').getElementsByClassName('book-card');
+            
+            for (let card of cards) {
+                if (category === '') {
+                    card.style.display = '';
+                } else {
+                    const cardCategory = card.querySelector('.bg-blue-100').textContent;
+                    card.style.display = cardCategory === category ? '' : 'none';
+                }
+            }
+        }
+
+        // Statistics and Analytics
+        function updateAdminStats() {
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const borrowedBooks = books.filter(b => b.status === 'borrowed');
+            const availableBooks = books.filter(b => b.status === 'available');
+            
+            document.getElementById('totalBooksCount').textContent = books.length;
+            document.getElementById('totalUsersCount').textContent = users.length;
+            document.getElementById('borrowedBooksCount').textContent = borrowedBooks.length;
+            document.getElementById('availableBooksCount').textContent = availableBooks.length;
+        }
+
+        function updateUserStats() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const history = JSON.parse(localStorage.getItem('borrowHistory') || '[]');
+            const user = users.find(u => u.id === currentUser.id);
+            const userHistory = history.filter(h => h.userId === currentUser.id);
+            
+            const borrowedCount = user.borrowedBooks ? user.borrowedBooks.length : 0;
+            const returnedCount = userHistory.filter(h => h.status === 'returned').length;
+            const availableCount = books.filter(b => b.status === 'available').length;
+            
+            document.getElementById('userBorrowedCount').textContent = borrowedCount;
+            document.getElementById('userReturnedCount').textContent = returnedCount;
+            document.getElementById('userAvailableCount').textContent = availableCount;
+        }
+
+        // Activity Management
+        function addActivity(message) {
+            const activities = JSON.parse(localStorage.getItem('activities') || '[]');
+            activities.unshift({
+                message: message,
+                timestamp: new Date().toISOString()
+            });
+            // Keep only last 20 activities
+            if (activities.length > 20) {
+                activities.pop();
+            }
+            localStorage.setItem('activities', JSON.stringify(activities));
+            if (document.getElementById('recentActivities')) {
+                loadRecentActivities();
+            }
+        }
+
+        function loadRecentActivities() {
+            const activities = JSON.parse(localStorage.getItem('activities') || '[]');
+            const container = document.getElementById('recentActivities');
+            container.innerHTML = '';
+            
+            activities.slice(0, 5).forEach(activity => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
+                div.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas fa-circle text-xs text-green-500 mr-3"></i>
+                        <span class="text-sm">${activity.message}</span>
+                    </div>
+                    <span class="text-xs text-gray-500">${new Date(activity.timestamp).toLocaleTimeString()}</span>
+                `;
+                container.appendChild(div);
+            });
+            
+            if (activities.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-sm">No recent activities</p>';
+            }
+        }
+
+        // Charts
+        function initCharts() {
+            // Popular Books Chart
+            const books = JSON.parse(localStorage.getItem('books') || '[]');
+            const sortedBooks = books.sort((a, b) => (b.borrowCount || 0) - (a.borrowCount || 0)).slice(0, 5);
+            
+            const ctx = document.getElementById('popularBooksChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: sortedBooks.map(b => b.title.substring(0, 20) + '...'),
+                        datasets: [{
+                            label: 'Times Borrowed',
+                            data: sortedBooks.map(b => b.borrowCount || 0),
+                            backgroundColor: 'rgba(103, 126, 234, 0.5)',
+                            borderColor: 'rgba(103, 126, 234, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function initAnalyticsCharts() {
+            // Borrowing Trends
+            const ctx1 = document.getElementById('borrowingTrendsChart');
+            if (ctx1) {
+                new Chart(ctx1, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Books Borrowed',
+                            data: [12, 19, 15, 25, 22, 30],
+                            borderColor: 'rgba(103, 126, 234, 1)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Category Distribution
+            const ctx2 = document.getElementById('categoryChart');
+            if (ctx2) {
+                const books = JSON.parse(localStorage.getItem('books') || '[]');
+                const categories = {};
+                books.forEach(book => {
+                    categories[book.category] = (categories[book.category] || 0) + 1;
+                });
+                
+                new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(categories),
+                        datasets: [{
+                            data: Object.values(categories),
+                            backgroundColor: [
+                                'rgba(103, 126, 234, 0.8)',
+                                'rgba(34, 197, 94, 0.8)',
+                                'rgba(234, 179, 8, 0.8)',
+                                'rgba(239, 68, 68, 0.8)',
+                                'rgba(168, 85, 247, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true
+                    }
+                });
+            }
+            
+            // Active Users
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const activeUsers = users.filter(u => u.borrowedBooks && u.borrowedBooks.length > 0)
+                                    .sort((a, b) => b.borrowedBooks.length - a.borrowedBooks.length)
+                                    .slice(0, 5);
+            
+            const activeUsersList = document.getElementById('activeUsersList');
+            if (activeUsersList) {
+                activeUsersList.innerHTML = '';
+                activeUsers.forEach(user => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg';
+                    div.innerHTML = `
+                        <span class="font-medium">${user.name}</span>
+                        <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded text-sm">${user.borrowedBooks.length} books</span>
+                    `;
+                    activeUsersList.appendChild(div);
+                });
+                
+                if (activeUsers.length === 0) {
+                    activeUsersList.innerHTML = '<p class="text-gray-500">No active users</p>';
+                }
+            }
+        }
+
+        // AI Chat Assistant
+        function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const chatMessages = document.getElementById('chatMessages');
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'chat-message mb-3';
+            userMessage.innerHTML = `
+                <div class="flex items-start justify-end">
+                    <div class="bg-purple-600 text-white rounded-lg p-3 max-w-md">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                    <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center ml-3">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </div>
+                </div>
+            `;
+            chatMessages.appendChild(userMessage);
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const aiResponse = generateAIResponse(message);
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'chat-message mb-3';
+                aiMessage.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div class="bg-gray-100 rounded-lg p-3 max-w-md">
+                            <p class="text-sm">${aiResponse}</p>
+                        </div>
+                    </div>
+                `;
+                chatMessages.appendChild(aiMessage);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1000);
+            
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            if (lowerMessage.includes('book') && lowerMessage.includes('popular')) {
+                const books = JSON.parse(localStorage.getItem('books') || '[]');
+                const popular = books.sort((a, b) => (b.borrowCount || 0) - (a.borrowCount || 0))[0];
+                return `The most popular book is "${popular?.title}" by ${popular?.author}, borrowed ${popular?.borrowCount || 0} times.`;
+            } else if (lowerMessage.includes('user') && lowerMessage.includes('count')) {
+                const users = JSON.parse(localStorage.getItem('users') || '[]');
+                return `There are currently ${users.length} registered users in the system.`;
+            } else if (lowerMessage.includes('available')) {
+                const books = JSON.parse(localStorage.getItem('books') || '[]');
+                const available = books.filter(b => b.status === 'available').length;
+                return `There are ${available} books available for borrowing right now.`;
+            } else if (lowerMessage.includes('recommend')) {
+                return "Based on current trends, I recommend adding more Science and Technology books to your collection. These categories show increasing demand.";
+            } else if (lowerMessage.includes('help')) {
+                return "I can help you with:\n• Book statistics and trends\n• User analytics\n• Recommendations for library improvements\n• Answering questions about the system\n\nWhat would you like to know?";
+            } else {
+                return "I'm analyzing your request. Feel free to ask about book statistics, user trends, or get recommendations for improving the library system.";
+            }
+        }
+
+        // Notifications
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notificationContainer');
+            const notification = document.createElement('div');
+            notification.className = `notification bg-white rounded-lg shadow-xl p-4 mb-2 flex items-center`;
+            
+            const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+            const color = type === 'success' ? 'green' : 'red';
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon} text-${color}-500 text-xl mr-3"></i>
+                <span class="text-gray-800">${message}</span>
+            `;
+            
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize with admin login type
+            setLoginType('admin');
+        });
+    </script>
+</body>
+</html>
